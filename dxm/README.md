@@ -60,17 +60,19 @@ Outside any repository, in `DXM_SECRETS_DIR` (default `~/.config/smart-corridor/
 
 - `tis-dss.env`: `TIS_CLIENT_SECRET=<secret>`
 - `tis-cea.env`: `CEA_TIS_CLIENT_SECRET=<secret>`
-- `cea-local.env`: CEA's database and broker passwords and admin token. `dxm/setup.sh` writes it once.
+- `cea-local.env`: CEA's database and broker passwords and admin token. `dxm/setup.sh` writes it the first time and keeps it.
 - `documents-s3.json`, `documents-admin.env`, `documents-dss.env`, `documents-hub.env`: the document store's identities, only with [document scans](#document-scans-passport-pages-in-the-operational-display) on. `dxm/setup-documents.sh` writes them once and keeps them.
 
 ## Running
 
 ```
-dxm/setup.sh                                                            # once, and after factory-reset.sh
+dxm/setup.sh                                                            # by hand the first time; start.sh runs it again
 docker compose -f dxm/docker-compose.yml --env-file dxm/.env up -d
 ```
 
 Afterwards `start.sh` starts DSS and CEA with the corridor, once `dxm/.env` is filled in and the secrets are in place; if something is missing it says what and starts the corridor without them. `stop.sh` stops them with the corridor.
+
+`start.sh` runs `setup.sh` on every start, before the Hub: FaceMatcher's RabbitMQ keeps nothing over `stop.sh` (an anonymous volume and a new hostname every time), so the exchange, the queues and the `cea` user are gone after each stop. Without them the Hub's exports find no `cea.export` exchange and are lost (RabbitMQ logs `no exchange 'cea.export'`), and CEA cannot log in. If `setup.sh` fails, `start.sh` says so and starts the corridor without DSS and CEA.
 
 `setup.sh` creates CEA's database and role on the corridor's PostgreSQL, and the `cea.export` exchange, `cea.identification.q` queue (with dead-lettering) and the `cea` user on its RabbitMQ.
 
@@ -79,7 +81,7 @@ Ready when both answer 200:
 - `curl http://127.0.0.1:8660/corridor-data-synchronization-service/actuator/health/readiness`
 - `curl http://127.0.0.1:8670/corridor-event-aggregation-service/ready`
 
-`stop.sh` and `factory-reset.sh` stop DSS and CEA too. `factory-reset.sh` deletes CEA's database and the DSS's members with FaceMatcher's volumes; run `setup.sh` again afterwards (it keeps `cea-local.env`).
+`stop.sh` and `factory-reset.sh` stop DSS and CEA too. `factory-reset.sh` deletes CEA's database and the DSS's members with FaceMatcher's volumes; the next `start.sh` creates the database again (`setup.sh` keeps `cea-local.env`).
 
 ## Checking
 

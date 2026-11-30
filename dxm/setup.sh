@@ -2,7 +2,8 @@
 set -euo pipefail
 
 # CEA's local passwords and admin token (made once, kept), then its database and broker objects on the corridor's
-# PostgreSQL and RabbitMQ. Idempotent; run with the corridor up (start.sh), again after factory-reset.sh.
+# PostgreSQL and RabbitMQ. Idempotent. Run it by hand once, with FaceMatcher up, to write cea-local.env; start.sh then
+# runs it on every start, because FaceMatcher's RabbitMQ keeps nothing over stop.sh.
 # Test1234 and guest/guest are the FaceMatcher dependencies' own defaults: change them for anything beyond a demo.
 cd "$(dirname "$0")"
 
@@ -32,6 +33,11 @@ SQL
 docker run --rm --network face-matcher-network -e PW="$(sed -n 's/^CEA_AMQP_PASSWORD=//p' "$S")" \
   rabbitmq:3.12.11-management sh -c '
   set -eu; a() { rabbitmqadmin --host=rmq --port=15672 --vhost=/ --username=guest --password=guest "$@" >/dev/null; }
+  n=0
+  until a list vhosts 2>/dev/null; do
+    n=$((n + 1)); [ "$n" -lt 60 ] || { echo "RabbitMQ (rmq:15672) did not answer within 2 minutes." >&2; exit 1; }
+    sleep 2
+  done
   a declare exchange name=cea.export type=topic durable=true
   a declare exchange name=cea.dlx type=topic durable=true
   a declare queue name=cea.identification.dlq durable=true arguments="{\"x-queue-type\":\"quorum\",\"x-max-length\":10000,\"x-overflow\":\"reject-publish\"}"

@@ -65,6 +65,35 @@ docker run --rm -i --network face-matcher-network -e PGPASSWORD=Test1234 postgre
 SELECT 'CREATE DATABASE corridorhub' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'corridorhub')\gexec
 SQL
 
+# DSS and CEA (dxm/README.md) are a compose project of their own, which stop.sh stops with the corridor: started at the
+# end again once they are set up. Not set up (no TIS_BASE_URL in dxm/.env): nothing happens. Half set up: says what is
+# missing and leaves them alone; the corridor runs without them.
+# FaceMatcher's RabbitMQ keeps nothing over stop.sh (an anonymous volume and a new hostname every time), so CEA's
+# exchange, queues and broker user go with it. dxm/setup.sh (idempotent, keeps cea-local.env) declares them again here,
+# before the Hub starts: otherwise its exports find no cea.export exchange and are lost, and CEA cannot log in.
+dxm() { (cd ./dxm && setting "$1"); }
+DXM=off
+if [ -n "$(dxm TIS_BASE_URL)" ]; then
+  MISSING=""
+  for key in TIS_TOKEN_URL DSS_TIS_CLIENT_ID CEA_TIS_CLIENT_ID DSS_DEPLOYMENT_ID DSS_WATCHLIST_ID; do
+    [ -n "$(dxm "$key")" ] || MISSING="${MISSING:+$MISSING,} $key (dxm/.env)"
+  done
+  for file in tis-dss.env tis-cea.env cea-local.env; do
+    [ -f "$DXM_SECRETS_DIR/$file" ] || MISSING="${MISSING:+$MISSING,} $DXM_SECRETS_DIR/$file"
+  done
+  # With document scans on, the store mounts its identities: without the file docker would create a folder there.
+  if [ "$(dxm COMPOSE_PROFILES)" = documents ] && [ ! -f "$DXM_SECRETS_DIR/documents-s3.json" ]; then
+    MISSING="${MISSING:+$MISSING,} $DXM_SECRETS_DIR/documents-s3.json (dxm/setup-documents.sh)"
+  fi
+  if [ -n "$MISSING" ]; then
+    DXM=missing
+  elif ./dxm/setup.sh; then
+    DXM=ready
+  else
+    DXM=setup-failed
+  fi
+fi
+
 if [ "$GATEWAY" = true ]; then
   # Keycloak's database, with a role of its own whose password is in secrets/gateway/.
   KC_DB_PASSWORD="$(cat ./secrets/gateway/keycloak-db-password)"
@@ -131,29 +160,23 @@ else
   echo "GraphQL API        : http://localhost:8097/graphql"
 fi
 
-# DSS and CEA (dxm/README.md) are a compose project of their own, which stop.sh stops with the corridor: started here
-# again once they are set up. Not set up (no TIS_BASE_URL in dxm/.env): nothing happens. Half set up: says what is
-# missing and leaves them alone; the corridor runs without them.
-dxm() { (cd ./dxm && setting "$1"); }
-if [ -n "$(dxm TIS_BASE_URL)" ]; then
-  MISSING=""
-  for key in TIS_TOKEN_URL DSS_TIS_CLIENT_ID CEA_TIS_CLIENT_ID DSS_DEPLOYMENT_ID DSS_WATCHLIST_ID; do
-    [ -n "$(dxm "$key")" ] || MISSING="${MISSING:+$MISSING,} $key (dxm/.env)"
-  done
-  for file in tis-dss.env tis-cea.env cea-local.env; do
-    [ -f "$DXM_SECRETS_DIR/$file" ] || MISSING="${MISSING:+$MISSING,} $DXM_SECRETS_DIR/$file"
-  done
-  # With document scans on, the store mounts its identities: without the file docker would create a folder there.
-  if [ "$(dxm COMPOSE_PROFILES)" = documents ] && [ ! -f "$DXM_SECRETS_DIR/documents-s3.json" ]; then
-    MISSING="${MISSING:+$MISSING,} $DXM_SECRETS_DIR/documents-s3.json (dxm/setup-documents.sh)"
-  fi
-  echo ""
-  if [ -n "$MISSING" ]; then
+# DSS and CEA, prepared above.
+case "$DXM" in
+  missing)
+    echo ""
     echo "WARNING: DSS and CEA not started, missing:$MISSING. See dxm/README.md." >&2
-  elif docker compose -f ./dxm/docker-compose.yml --env-file ./dxm/.env up -d; then
-    echo "DSS status         : http://localhost:$(dxm DSS_PORT)/corridor-data-synchronization-service/status"
-    echo "CEA status         : http://localhost:$(dxm CEA_PORT)/corridor-event-aggregation-service/status"
-  else
-    echo "WARNING: DSS and CEA did not start; the corridor runs without them. See dxm/README.md." >&2
-  fi
-fi
+    ;;
+  setup-failed)
+    echo ""
+    echo "WARNING: dxm/setup.sh failed: DSS and CEA not started; the corridor runs without them. See dxm/README.md." >&2
+    ;;
+  ready)
+    echo ""
+    if docker compose -f ./dxm/docker-compose.yml --env-file ./dxm/.env up -d; then
+      echo "DSS status         : http://localhost:$(dxm DSS_PORT)/corridor-data-synchronization-service/status"
+      echo "CEA status         : http://localhost:$(dxm CEA_PORT)/corridor-event-aggregation-service/status"
+    else
+      echo "WARNING: DSS and CEA did not start; the corridor runs without them. See dxm/README.md." >&2
+    fi
+    ;;
+esac
