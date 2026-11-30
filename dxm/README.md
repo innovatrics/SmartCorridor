@@ -72,7 +72,7 @@ docker compose -f dxm/docker-compose.yml --env-file dxm/.env up -d
 
 Afterwards `start.sh` starts DSS and CEA with the corridor, once `dxm/.env` is filled in and the secrets are in place; if something is missing it says what and starts the corridor without them. `stop.sh` stops them with the corridor.
 
-`start.sh` runs `setup.sh` on every start, before the Hub: FaceMatcher's RabbitMQ keeps nothing over `stop.sh` (an anonymous volume and a new hostname every time), so the exchange, the queues and the `cea` user are gone after each stop. Without them the Hub's exports find no `cea.export` exchange and are lost (RabbitMQ logs `no exchange 'cea.export'`), and CEA cannot log in. If `setup.sh` fails, `start.sh` says so and starts the corridor without DSS and CEA.
+`start.sh` runs `setup.sh` on every start, before the Hub: FaceMatcher's RabbitMQ keeps its data in an anonymous volume, which `stop.sh` (`docker compose down`) leaves behind, so the next start begins empty and the exchange, the queues and the `cea` user are gone. A reboot keeps them: Docker restarts the same containers with their volumes. Without them the Hub's exports find no `cea.export` exchange and are lost (RabbitMQ logs `no exchange 'cea.export'`), and CEA cannot log in. If `setup.sh` fails, `start.sh` says so and starts the corridor without DSS and CEA.
 
 `setup.sh` creates CEA's database and role on the corridor's PostgreSQL, and the `cea.export` exchange, `cea.identification.q` queue (with dead-lettering) and the `cea` user on its RabbitMQ.
 

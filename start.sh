@@ -68,8 +68,8 @@ SQL
 # DSS and CEA (dxm/README.md) are a compose project of their own, which stop.sh stops with the corridor: started at the
 # end again once they are set up. Not set up (no TIS_BASE_URL in dxm/.env): nothing happens. Half set up: says what is
 # missing and leaves them alone; the corridor runs without them.
-# FaceMatcher's RabbitMQ keeps nothing over stop.sh (an anonymous volume and a new hostname every time), so CEA's
-# exchange, queues and broker user go with it. dxm/setup.sh (idempotent, keeps cea-local.env) declares them again here,
+# FaceMatcher's RabbitMQ keeps its data in an anonymous volume, which stop.sh's `down` leaves behind: the next start
+# begins empty, so CEA's exchange, queues and broker user are gone. (A reboot keeps the container and its volume.) dxm/setup.sh (idempotent, keeps cea-local.env) declares them again here,
 # before the Hub starts: otherwise its exports find no cea.export exchange and are lost, and CEA cannot log in.
 dxm() { (cd ./dxm && setting "$1"); }
 DXM=off
