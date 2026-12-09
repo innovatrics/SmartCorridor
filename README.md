@@ -62,7 +62,7 @@ Without the gateway, ports are published on all interfaces with default credenti
 
 **Clearance.** Every watchlist match is GREEN unless its watchlist is listed in `VPP_ADAPTER_DENIED_WATCHLISTS` (ids or globs such as `red.*`); then it is RED. `*` makes every match RED.
 
-**Signal devices.** The signal controller lights the pole's LED stripe from the Hub's clearance decisions: GREEN, BLUE for a traveller not identified, RED; blinking orange when it has lost the Hub, a dimmed white when idle. It needs Hub 0.12.0 or later. Add each Shelly in `.env.signal-controller` and restart with `start.sh`; it publishes no port. See the [signal controller](https://gitlab.ba.innovatrics.net/border-control/corridor-signal-controller) for every setting.
+**Signal devices.** The signal controller lights the pole's LED stripe from the Hub's clearance decisions: CLEARED green, UNIDENTIFIED blue, DENIED red; blinking orange when it has lost the Hub, warm white when idle. The outcomes are named after the decision, not a colour: each one's colour, brightness, pattern, fade and hold times are settings, so a site can show green when cleared and red for everything else. It needs Hub 0.12.0 or later. Add each Shelly in `.env.signal-controller` and restart with `start.sh`; it publishes no port. See the [signal controller](https://gitlab.ba.innovatrics.net/border-control/corridor-signal-controller) for every setting.
 
 **Zone notifications.** The Hub can emit `zone.*` events (entered, left, occupancy, counts) on the `corridorEvents` subscription. See the commented example in `.env.hub`.
 
