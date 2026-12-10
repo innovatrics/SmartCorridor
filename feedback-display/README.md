@@ -1,7 +1,7 @@
 # Feedback Display (optional)
 
 The traveller-facing screen of the corridor ([SASCE-115](https://innovatrics.atlassian.net/browse/SASCE-115),
-[service](https://gitlab.ba.innovatrics.net/border-control/smart-corridors/corridor-feedback-display)). It shows the
+service `corridor-feedback-display`). It shows the
 Hub's outcome for its own cameras full-screen, as a colour with a text:
 - **GREEN**: "Please continue";
 - **RED** and **BLUE**: "Please go to the counter". BLUE is a traveller the corridor did not identify. The two share a screen by default, so a traveller learns nothing about watchlists.
