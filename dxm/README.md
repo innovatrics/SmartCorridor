@@ -91,7 +91,7 @@ Ready when both answer 200:
 
 ## Document scans (passport pages) in the Operational Display
 
-Off by default. Switch them on only where the deployment's owner has accepted copies of travel documents on this machine. For an Innovatrics deployment that is SASCE-ADR-0006, whose risk owner signs off before the switch goes on.
+Off by default. Switch them on only where the deployment's owner has accepted copies of travel documents on this machine.
 
 With them on, the DSS copies each synced traveler's passport scans from TIS (through TIS's API, like the portraits) into a store of its own, and the Hub serves them to the display's person detail and History:
 
