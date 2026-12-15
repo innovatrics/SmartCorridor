@@ -14,11 +14,10 @@ components:
   corridor-data-synchronization-service: 0.4.0     # service (DSS), optional, DSS_VERSION in dxm/.env
   corridor-event-aggregation-service: 0.3.1        # service (CEA), optional, CEA_VERSION in dxm/.env
   corridor-feedback-display: 0.1.0                 # frontend, optional, FEEDBACK_DISPLAY_VERSION in feedback-display/.env
-  face-matcher-ui: 2.1.2                           # frontend, FACE_MATCHER_UI_VERSION in facematcher/.env; ahead of FaceMatcher 4.43.2 (2.1.1)
   envoy: v1.40.2                                   # third-party, optional (the gateway), GATEWAY_IMAGE in .env
   keycloak: 26.8.1                                 # third-party, optional (the gateway), KEYCLOAK_IMAGE in .env
   seaweedfs: "4.23"                                # third-party, optional, dxm/docker-compose.yml
-# FaceMatcher is vendored in facematcher/: the platform and the dependencies are those of the release below.
+# FaceMatcher is vendored in facematcher/.
 requires:
   facematcher: 4.43.2
 # Not part of the release: mct/ takes its image tag (MCT_TAG) from whoever runs it.
