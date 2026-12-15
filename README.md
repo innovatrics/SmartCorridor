@@ -25,9 +25,9 @@ A release of SmartCorridor is a Git tag `<release>` and a GitHub release of this
 - `CHANGELOG.md` - what changed in each release
 - `versioning.yaml` - the numbering, the tag patterns and the supported lines
 
-| Release | Hub      | Display  | CIGS    | FaceMatcher                    |
-| ------- | -------- | -------- | ------- | ------------------------------ |
-| 0.13.1  | `0.13.0` | `0.13.1` | `0.5.0` | `4.43.2`, FaceMatcher UI `2.1.2` |
+| Release | Hub      | Display  | CIGS    | FaceMatcher |
+| ------- | -------- | -------- | ------- | ----------- |
+| 0.13.1  | `0.13.0` | `0.13.1` | `0.5.0` | `4.43.2`    |
 
 # Deployment
 
