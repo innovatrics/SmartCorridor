@@ -1,0 +1,25 @@
+# The SmartCorridor release this directory holds, and the versions of its components.
+# One file per release; the Git tag <release> points at the commit that holds it.
+# The images themselves are pinned in .env, dxm/.env, feedback-display/.env and the compose files;
+# the versions below repeat those pins.
+solution: S.SCE
+release: 0.13.1
+kind: ga
+date: 2026-12-15
+components:
+  corridor-hub: 0.13.0                             # service, HUB_VERSION in .env
+  corridor-operational-display: 0.13.1             # frontend, FRONTEND_VERSION in .env
+  corridor-identity-grouping-service: 0.5.0        # service (CIGS), CIGS_VERSION in .env
+  corridor-signal-controller: 0.0.1                # service, SIGNAL_CONTROLLER_VERSION in .env
+  corridor-data-synchronization-service: 0.4.0     # service (DSS), optional, DSS_VERSION in dxm/.env
+  corridor-event-aggregation-service: 0.3.1        # service (CEA), optional, CEA_VERSION in dxm/.env
+  corridor-feedback-display: 0.1.0                 # frontend, optional, FEEDBACK_DISPLAY_VERSION in feedback-display/.env
+  face-matcher-ui: 2.1.2                           # frontend, FACE_MATCHER_UI_VERSION in facematcher/.env; ahead of FaceMatcher 4.43.2 (2.1.1)
+  envoy: v1.40.2                                   # third-party, optional (the gateway), GATEWAY_IMAGE in .env
+  keycloak: 26.8.1                                 # third-party, optional (the gateway), KEYCLOAK_IMAGE in .env
+  seaweedfs: "4.23"                                # third-party, optional, dxm/docker-compose.yml
+# FaceMatcher is vendored in facematcher/: the platform and the dependencies are those of the release below.
+requires:
+  facematcher: 4.43.2
+# Not part of the release: mct/ takes its image tag (MCT_TAG) from whoever runs it.
+source: github.com/innovatrics/smartcorridor @ 0.13.1

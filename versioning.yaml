@@ -1,0 +1,21 @@
+# How SmartCorridor releases are numbered and tagged. The VERSION file describes one release;
+# this file describes the scheme all of them follow.
+solution: S.SCE
+model: A
+# The first two numbers are the Corridor Hub's (Hub 0.13.x); the third is SmartCorridor's own and counts
+# every release of this package on that Hub line. It starts at 1 again on a new Hub line.
+release_pattern: HUB_MAJOR.HUB_MINOR.RELEASE(-customer_tag.build)
+tag_patterns:                  # one per kind of build, so every tag can be classified
+  ga:          '^\d+\.\d+\.\d+$'
+  customer:    '^\d+\.\d+\.\d+-(?!(?:dev|rc|tmp|SNAPSHOT)\b)[a-z0-9_]+\.\d+$'
+  pre-release: '^\d+\.\d+\.\d+-(?:(?!(?:dev|rc|tmp|SNAPSHOT)\b)[a-z0-9_]+\.\d+\.)?rc\.\d+$'
+  internal:    '^\d+\.\d+\.\d+-tmp\..+$'   # never delivered
+  ignore:      []
+variant_patterns: []
+canonical_repository: github.com/innovatrics/smartcorridor
+former_repositories: []
+manifest_format: VERSION       # Docker Compose + .env; the images are pinned in the .env files and the compose files
+customer_facing_number_differs: false
+supported_lines:
+  - line: "0.13"               # Hub 0.13.x
+    end_of_support: null       # not announced yet

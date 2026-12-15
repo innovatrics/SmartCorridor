@@ -17,6 +17,18 @@ Corridor and e-gate clearance on top of [FaceMatcher](facematcher/). The Hub tur
 
 Display 0.13.x needs Hub 0.13.0 (0.13.1 fixes a flickering Full Frame in the detail); the fallback is 0.12.0 for both. Since Hub 0.12.0 identification comes from CIGS: with CIGS stopped or `CIGS_SOURCE_ENABLED=false` the Hub identifies no one and does not warn. Start order is CIGS, Hub, Display; compose waits for CIGS to be healthy before it starts the Hub.
 
+## Versioning
+
+A release of SmartCorridor is a Git tag `<release>` and a GitHub release of this repository. The first two numbers are the Hub's: `0.13.1` runs on Hub 0.13. The third is SmartCorridor's own and counts the releases of this package on that Hub line; it says nothing about the Hub's patch or about any other component's version. The exact versions are in `VERSION`.
+
+- `VERSION` - the release this directory holds, the versions of its components and the FaceMatcher release it runs on. The images are pinned in the `.env` files and the compose files.
+- `CHANGELOG.md` - what changed in each release
+- `versioning.yaml` - the numbering, the tag patterns and the supported lines
+
+| Release | Hub      | Display  | CIGS    | FaceMatcher                    |
+| ------- | -------- | -------- | ------- | ------------------------------ |
+| 0.13.1  | `0.13.0` | `0.13.1` | `0.5.0` | `4.43.2`, FaceMatcher UI `2.1.2` |
+
 # Deployment
 
 Before deploying, you will need:

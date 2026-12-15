@@ -1,0 +1,23 @@
+# Changelog
+
+Every release is a Git tag `<release>` and a GitHub release of this repository. The numbering is described in the README, section [Versioning](README.md#versioning).
+
+## 0.13.1 - 2026-12-15
+
+The first numbered release. Earlier states of the package have no tag.
+
+| Component                 | Version        |
+| ------------------------- | -------------- |
+| Corridor Hub              | `0.13.0`       |
+| Operational display       | `0.13.1`       |
+| CIGS                      | `0.5.0`        |
+| Signal controller         | `0.0.1`        |
+| DSS, CEA (optional)       | `0.4.0`, `0.3.1` |
+| Feedback Display (optional) | `0.1.0`      |
+| FaceMatcher               | `4.43.2`, with FaceMatcher UI `2.1.2` |
+
+- Hub 0.13.0 and Display 0.13.1.
+- The signal controller lights the pole LED stripes from the Hub's clearance decisions.
+- `dxm/` adds DSS and CEA for a remote Traveler Identity Service.
+- `feedback-display/` adds the traveller-facing screen.
+- `VERSION`, `versioning.yaml` and this changelog.
