@@ -20,6 +20,6 @@ components:
   seaweedfs: "4.23"                                # third-party, optional, dxm/docker-compose.yml
 # FaceMatcher is vendored in facematcher/.
 requires:
-  facematcher: 4.43.2
+  facematcher: 4.43.3
 # Not part of the release: mct/ takes its image tag (MCT_TAG) from whoever runs it.
 source: github.com/innovatrics/smartcorridor @ 0.13.1
