@@ -21,3 +21,4 @@ The first numbered release. Earlier states of the package have no tag.
 - `dxm/` adds DSS and CEA for a remote Traveler Identity Service.
 - `feedback-display/` adds the traveller-facing screen.
 - `VERSION`, `versioning.yaml` and this changelog.
+- `scripts/check-release.sh` and the release-check workflow check a release before and at its tag.

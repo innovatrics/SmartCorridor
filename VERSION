@@ -2,6 +2,7 @@
 # One file per release; the Git tag <release> points at the commit that holds it.
 # The images themselves are pinned in .env, dxm/.env, feedback-display/.env and the compose files;
 # the versions below repeat those pins.
+# scripts/check-release.sh checks this file against the pins.
 solution: S.SCE
 release: 0.13.1
 kind: ga

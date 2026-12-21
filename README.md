@@ -23,6 +23,7 @@ A release of SmartCorridor is a Git tag `<release>` and a GitHub release of this
 - `VERSION` - the release this directory holds, the versions of its components and the FaceMatcher release it runs on. The images are pinned in the `.env` files and the compose files.
 - `CHANGELOG.md` - what changed in each release
 - `versioning.yaml` - the numbering, the tag patterns and the supported lines
+- `scripts/check-release.sh` - checks that the three agree with the pins and with each other; it runs on every pull request and on every tag
 
 | Release | Hub      | Display  | CIGS    | FaceMatcher |
 | ------- | -------- | -------- | ------- | ----------- |
