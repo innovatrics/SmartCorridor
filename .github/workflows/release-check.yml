@@ -1,0 +1,26 @@
+# Checks on every pull request and every tag that VERSION, versioning.yaml and the image pins agree
+# (scripts/check-release.sh).
+name: release-check
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+    tags: ["**"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: The files agree with each other
+        if: github.ref_type != 'tag'
+        run: bash scripts/check-release.sh
+      - name: The tag is the release VERSION describes
+        if: github.ref_type == 'tag'
+        env:
+          TAG: ${{ github.ref_name }}
+        run: bash scripts/check-release.sh "$TAG"
