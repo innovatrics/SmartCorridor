@@ -9,10 +9,15 @@
 #   - VERSION lacks a field, or its release does not have the shape versioning.yaml gives its kind
 #   - an image is not pinned to an exact version
 #   - VERSION and the pins in the .env and compose files differ
+#   - the platform images are not read from PLATFORM_REGISTRY, or a file names another path for them
+# It reads files only: it never contacts the registry and needs no credential.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 TAG="${1:-}"
+# The one path the platform images are read from, and the .env file whose REGISTRY ships it.
+PLATFORM_REGISTRY=registry.dot.innovatrics.com/vpp/docker/
+PLATFORM_ENV=facematcher/.env
 # Directories whose images are not components of this release: facematcher/ is the FaceMatcher release named in
 # `requires`, mct/ takes its tag from whoever runs it. Their images must still be pinned.
 OUTSIDE=(facematcher mct)
@@ -171,6 +176,19 @@ done < <(block components VERSION)
 for name in "${!PINS[@]}"; do
   [ -n "${LISTED[$name]+set}" ] || fail "image $name ${PINS[$name]} is not in the components of VERSION"
 done
+
+# ── The platform images come from one path ───────────────────────────────────────────────────────────────
+SHIPPED="$(sed -nE 's/^REGISTRY=//p' "$PLATFORM_ENV" | head -n1 | sed -E -e 's/\r$//' -e 's/[[:space:]]+#.*$//' -e 's/[[:space:]]+$//')"
+[ "$SHIPPED" = "$PLATFORM_REGISTRY" ] ||
+  fail "$PLATFORM_ENV: REGISTRY is '$SHIPPED', the platform images are read from $PLATFORM_REGISTRY"
+# Any other path that holds, or held, the platform images: vpp/ without docker/, and the border-control/vpp/ copy.
+# CHANGELOG.md is history and may name them; this script names them to find them.
+while IFS= read -r hit; do
+  file="${hit%%:*}"
+  rest="${hit#*:}"
+  fail "${file#./}: line ${rest%%:*} names '${rest#*:}', the platform images are read from $PLATFORM_REGISTRY"
+done < <(grep -rnoIP --exclude-dir=.git --exclude-dir=.claude --exclude=CHANGELOG.md --exclude=check-release.sh \
+  -e '(?<![A-Za-z0-9_.-])(border-control/vpp/|(?<!border-control/)vpp/(?!docker/))' . || true)
 
 if [ "$errors" -gt 0 ]; then
   echo "$errors problem(s): $RELEASE is not a release yet." >&2

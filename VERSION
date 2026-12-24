@@ -4,9 +4,9 @@
 # the versions below repeat those pins.
 # scripts/check-release.sh checks this file against the pins.
 solution: S.SCE
-release: 0.13.2
+release: 0.13.3
 kind: ga
-date: 2026-12-22
+date: 2026-12-24
 components:
   corridor-hub: 0.13.0                             # service, HUB_VERSION in .env
   corridor-operational-display: 0.13.1             # frontend, FRONTEND_VERSION in .env
@@ -20,6 +20,6 @@ components:
   seaweedfs: "4.23"                                # third-party, optional, dxm/docker-compose.yml
 # FaceMatcher is vendored in facematcher/.
 requires:
-  facematcher: 4.43.4
+  facematcher: 4.43.5
 # Not part of the release: mct/ takes its image tag (MCT_TAG) from whoever runs it.
-source: github.com/innovatrics/smartcorridor @ 0.13.2
+source: github.com/innovatrics/smartcorridor @ 0.13.3
