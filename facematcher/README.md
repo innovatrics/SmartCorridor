@@ -9,8 +9,8 @@ FaceMatcher is a real-time face identification server. It processes video stream
 # Deployment
 
 1. Install `Docker` and `docker compose` on the host machine.
-2. Login to container registry `docker login registry.dot.innovatrics.com -u <username> -p <password>`. The credentials are available in our [Customer Portal](https://customerportal.innovatrics.com/). The images are not public. Your account needs the right to pull from two projects of the registry: `vpp/` (the platform) and `border-control/` (FaceMatcher UI). If a pull is refused with `unauthorized`, your account lacks that right; ask your Innovatrics contact for it.
-3. Identify hardware id (hwid) for your machine with command `docker run --rm registry.dot.innovatrics.com/border-control/vpp/license-manager:3.2.7`.
+2. Login to container registry `docker login registry.dot.innovatrics.com -u <username> -p <password>`. The credentials are available in our [Customer Portal](https://customerportal.innovatrics.com/). The images are not public. Your account needs the right to pull from two places of the registry: `vpp/docker/` (the platform) and `border-control/` (FaceMatcher UI). If a pull is refused with `unauthorized`, your account lacks that right; ask your Innovatrics contact for it.
+3. Identify hardware id (hwid) for your machine with command `docker run --rm registry.dot.innovatrics.com/vpp/docker/license-manager:3.2.7`.
 4. The registry holds the images only, never a license. The license is separate: buy it, or ask your Innovatrics sales representative for a trial; generate `iengine.lic` for this machine's hardware id in the [Customer Portal](https://customerportal.innovatrics.com/) and copy it to `secrets/`.
 5. Run `run.sh`.
 
@@ -137,7 +137,7 @@ FaceMatcher UI has the login on by default. The line `KEYCLOAK_AUTHENTICATION_EN
 
 ## Upgrade
 
-1. Mirror the new release images into `registry.dot.innovatrics.com/vpp/`.
+1. Mirror the new release images into `registry.dot.innovatrics.com/vpp/docker/`.
 2. Unpack the new `video_processing_deployment.zip` over this directory and re-apply the changes above.
 3. If the face template model changed, run the migration below.
 4. Run `run.sh`.
@@ -151,7 +151,7 @@ v1.0.0 ran Station, the former web UI. This version runs FaceMatcher UI 2.2.0 in
 | v1.0.0                                                      | Now                                                                                  |
 | ----------------------------------------------------------- | ------------------------------------------------------------------------------------ |
 | service `station`, container `fm-station`                   | service and container `face-matcher-ui`                                              |
-| image `sf-station` from `vpp/`                              | image `face-matcher-ui` from `border-control/` (`FACE_MATCHER_UI_REGISTRY`)          |
+| image `sf-station` of the platform                          | image `face-matcher-ui` from `border-control/` (`FACE_MATCHER_UI_REGISTRY`)          |
 | `.env.station`                                              | `.env.face-matcher-ui`                                                               |
 | `branding/station/`                                         | `branding/face-matcher-ui/`                                                          |
 | `STATION_VERSION`, `STATION_PORT`, `STATION_IDENTIFICATION` | `FACE_MATCHER_UI_VERSION`, `FACE_MATCHER_UI_PORT`, `FACE_MATCHER_UI_IDENTIFICATION`  |
